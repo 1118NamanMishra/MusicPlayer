@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dynamic Color Circle</title>
+    <style>
+ 
+      * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  height: 100vh;
+  background: url("images/musicbg1.jpg") no-repeat center center;
+  background-size: cover;
+  background-attachment: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: sans-serif;
+  color: white;
+}
+
+.musicwrapper {
+  width: 300px;
+  height: 500px;
+  border-radius: 20px;
+  padding-top: 60px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  transition: background-color 2s ease, box-shadow 2s ease;
+}
+
+.navbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 50px;
+  background-color: transparent;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 15px;
+  z-index: 10;
+  color: white;
+}
+
+.navbar button {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: white;
+}
+
+.menu {
+  display: none;
+  position: absolute;
+  top: 50px;
+  right: 10px;
+  width: 100px;
+  background: rgba(24, 24, 24, 0.6);
+  backdrop-filter: blur(8px);
+  border-radius: 8px;
+  padding: 1px;
+  z-index: 9;
+  flex-direction: column;
+  gap: 1px;
+  text-align: left;
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+ .menu.show {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.menu-item {
+  font-size: 15px;
+  color: white;
+  padding: 5px 6px;
+  border-radius: 6px;
+  transition: background 0.2s ease, color 0.2s ease;
+  cursor: pointer;
+} 
+
+.menu-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #c8c8c8;
+}
+
+.circlewrapper {
+  position: relative;
+  width: 190px;
+  height: 180px;
+  border-radius: 30px;
+  overflow: hidden;
+  transition: background-color 2s ease, box-shadow 2s ease;
+  margin-top: 3rem;
+  box-shadow: 2px 2px 2px 2px rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.circle {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  overflow: hidden;
+  transition: background-color 2s ease, box-shadow 2s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  border: 2px solid white;
+}
+
+.circle-img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 1s ease;
+  z-index: 9999;
+}
+
+.circle-img.active {
+  opacity: 1;
+  z-index: 2;
+}
+
+.controls {
+  width: 100%;
+  padding: 20px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 6rem;
+  color: white;
+}
+
+.main-controls {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+}
+
+.control-btn1 {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  color: white;
+}
+
+.control-btn1:hover {
+  transform: scale(1.2);
+}
+
+.control-btn1.active {
+  color: red;
+}
+
+.progress-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#progressBar {
+  width: 100%;
+  appearance: none;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 5px;
+  outline: none;
+}
+
+#progressBar::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+}
+
+.time-display {
+  font-size: 14px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 7px;
+}
+
+
+
+    </style>
+  </head>
+  <body>
+  
+
+    <div class="musicwrapper" id="wrapper">
+      <div class="navbar">
+        <button onclick="goBack()">←</button>
+        <h5>Playing Now</h5>
+        <button onclick="toggleMenu()">☰</button>
+      </div>
+
+      <div class="menu" id="menu">
+        <div class="menu-item">Playlist</div>
+        <div class="menu-item">My Library</div>
+        <div class="menu-item">Settings</div>
+      </div>
+
+<div class="circlewrapper">
+  <div class="circle" id="circle">
+    <img src="images/mi1.png" class="circle-img" />
+    <img src="images/mi2.png" class="circle-img" />
+    <img src="images/mi3.png" class="circle-img" />
+    <img src="images/mi4.png" class="circle-img" />
+    <img src="images/mi5.png" class="circle-img" />
+    <img src="images/mi6.png" class="circle-img" />
+    <img src="images/mi7.png" class="circle-img" />
+    <img src="images/mi8.png" class="circle-img" />
+    <img src="images/mi9.png" class="circle-img" />
+    <img src="images/mi10.png" class="circle-img" />
+  </div>
+</div>
+
+      
+      <div class="controls">
+        <div class="progress-container">
+          <input type="range" id="progressBar" min="0" max="100" value="0" />
+          <div class="time-display">
+            <span id="currentTime">0:00</span>
+            <span id="totalTime">3:00</span>
+          </div>
+        </div>
+
+        <div class="main-controls">
+          <button class="control-btn1" id="favBtn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+            >
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19.237 6.237a4.098 4.098 0 0 1 .135 5.654l-7.373 8.11l-7.37-8.11a4.098 4.098 0 1 1 6.23-5.316L12 8l1.14-1.425a4.098 4.098 0 0 1 6.097-.338Z"
+              />
+            </svg>
+          </button>
+
+          <button class="control-btn1" id="prevBtn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 1025 1024"
+            >
+              <path
+                fill="currentColor"
+                d="m962.428 1013l-563-463q-15-15-15-37.5t15-38.5l563-463q25-27 62 13v976q-37 40-62 13zm-834 11q-53 0-90.5-37.5T.428 896V128q0-53 37.5-90.5t90.5-37.5t90.5 37.5t37.5 90.5v768q0 53-37.5 90.5t-90.5 37.5z"
+              />
+            </svg>
+          </button>
+          <button class="control-btn1" id="playPauseBtn">
+           <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 1200 1200">
+    <path fill="currentColor" d="M600 1200C268.65 1200 0 931.35 0 600S268.65 0 600 0s600 268.65 600 600s-268.65 600-600 600zM450 300.45v599.1L900 600L450 300.45z"/>
+</svg>
+          </button>
+          <button class="control-btn1" id="nextBtn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 1025 1024"
+            >
+              <path
+                fill="currentColor"
+                d="M896.62 1024q-53 0-90.5-37.5t-37.5-90.5V128q0-53 37.5-90.5T896.62 0t90.5 37.5t37.5 90.5v768q0 53-37.5 90.5t-90.5 37.5zm-834-11q-25 27-62-13V24q37-40 62-13l563 463q15 16 15 38.5t-15 37.5z"
+              />
+            </svg>
+          </button>
+          <button class="control-btn1" id="playlistBtn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+            >
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M17 6.5h3m3 0h-3m0 0v-3m0 3v3M6 16V5l8-1m1 10v-4m-3 9h1a2 2 0 0 0 2-2v-3h-3a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2Zm-9 2h1a2 2 0 0 0 2-2v-3H3a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2Z"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+  
+
+    <script>
+  function toggleMenu() {
+    const menu = document.getElementById("menu");
+    menu.classList.toggle("show");
+  }
+
+  function goBack() {
+    alert("Back button pressed!");
+  }
+
+  const images = document.querySelectorAll(".circle-img");
+  let current = 0;
+
+  function showNextImage() {
+    images.forEach((img, index) => {
+      img.classList.remove("active");
+    });
+    images[current].classList.add("active");
+    current = (current + 1) % images.length;
+  }
+
+  showNextImage();
+  setInterval(showNextImage, 3000);
+
+  const playPauseBtn = document.getElementById("playPauseBtn");
+  const loopBtn = document.getElementById("loopBtn");
+  const favBtn = document.getElementById("favBtn");
+  const progressBar = document.getElementById("progressBar");
+  const currentTimeEl = document.getElementById("currentTime");
+  const totalTimeEl = document.getElementById("totalTime");
+
+  const totalSeconds = 180;
+  totalTimeEl.textContent = formatTime(totalSeconds);
+
+  let currentSeconds = 0;
+  let isPlaying = false;
+  let interval = null;
+
+  playPauseBtn.addEventListener("click", () => {
+    isPlaying = !isPlaying;
+
+    playPauseBtn.innerHTML = isPlaying
+      ? `<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24">
+           <path fill="currentColor" d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10s10-4.477 10-10S17.523 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
+         </svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 1200 1200">
+           <path fill="currentColor" d="M600 1200C268.65 1200 0 931.35 0 600S268.65 0 600 0s600 268.65 600 600s-268.65 600-600 600zM450 300.45v599.1L900 600L450 300.45z"/>
+         </svg>`;
+
+    if (isPlaying) {
+      startProgress();
+    } else {
+      stopProgress();
+    }
+  });
+
+  function startProgress() {
+    if (interval) return; // avoid multiple intervals
+    interval = setInterval(() => {
+      if (currentSeconds >= totalSeconds) {
+        stopProgress();
+        return;
+      }
+      currentSeconds++;
+      currentTimeEl.textContent = formatTime(currentSeconds);
+      progressBar.value = (currentSeconds / totalSeconds) * 100;
+    }, 1000);
+  }
+
+  function stopProgress() {
+    clearInterval(interval);
+    interval = null;
+  }
+
+  loopBtn.addEventListener("click", () => {
+    loopBtn.classList.toggle("active");
+  });
+
+  favBtn.addEventListener("click", () => {
+    favBtn.classList.toggle("active");
+  });
+
+  function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
+  }
+</script>
+
+  </body>
+</html>
